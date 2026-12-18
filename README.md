@@ -1,48 +1,58 @@
-# ClearBank — Análise Financeira com Python
+# ClearBank | Análise financeira com Python
 
-Projeto de **Thaís Sgalbiero**, desenvolvido para o desafio de Análise de Dados e Inteligência de Negócios com IA da Rocketseat. Processa transações fictícias, valida registros, calcula indicadores mensais e sinaliza valores superiores a R$ 10.000,00.
+**Thaís Sgalbiero** · Rocketseat · Análise de Dados e Inteligência de Negócios com IA
 
-## Executar no Google Colab
-1. Abra [o notebook no Colab](https://colab.research.google.com/github/thaisgalbiero/clearbank-analise/blob/main/desafio-final.ipynb).
-2. Baixe deste repositório e envie pelo painel **Arquivos** do Colab: `transacoes.csv`, `analise_nativa.py` e `analise_pandas.py`.
-3. Selecione **Ambiente de execução → Executar tudo**. Salve uma cópia para preservar as saídas.
+[Ver notebook executado](desafio-final.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/thaisgalbiero/clearbank-analise/blob/main/desafio-final.ipynb) · [Baixar CSV](https://raw.githubusercontent.com/thaisgalbiero/clearbank-analise/main/transacoes.csv) · [Consultar JSON](relatorio.json)
 
-## Executar localmente
-Requer Python 3.10 ou superior. Abra um terminal na pasta do projeto:
+O trimestre registrou **R$ 23.565,65 de saldo positivo** entre créditos e débitos de clientes fictícios. Fevereiro foi o único mês negativo. Uma compra de equipamento de R$ 11.000,00 respondeu por 96,4% das saídas do mês. Sem ela, o fluxo de fevereiro teria sido positivo em R$ 6.284,35.
+
+| Mês | Lançamentos válidos | Créditos | Débitos | Saldo |
+|---|---:|---:|---:|---:|
+| Janeiro de 2026 | 5 | R$ 17.000,00 | R$ 1.500,40 | R$ 15.499,60 |
+| Fevereiro de 2026 | 5 | R$ 6.700,00 | R$ 11.415,65 | −R$ 4.715,65 |
+| Março de 2026 | 5 | R$ 14.500,00 | R$ 1.718,30 | R$ 12.781,70 |
+| **Trimestre** | **15** | **R$ 38.200,00** | **R$ 14.634,35** | **R$ 23.565,65** |
+
+![Saldo mensal das transações de janeiro a março de 2026](grafico.png)
+
+## Reprodução
+
+O [notebook](desafio-final.ipynb) contém a solução completa e os resultados das células. A análise principal usa a biblioteca padrão do Python. O pandas faz uma conferência independente do agrupamento e o matplotlib gera o gráfico.
+
+**Google Colab** — Abra o notebook pelo link acima, envie `transacoes.csv` pelo painel **Arquivos** e selecione **Ambiente de execução → Executar tudo**. O notebook dispensa o envio dos arquivos Python.
+
+**Jupyter local** — Use Python 3.10 ou superior, com o CSV e o notebook na mesma pasta. Execute os comandos na raiz do projeto.
 
 ```sh
-python -m venv .venv
-# macOS/Linux:
+python3 -m venv .venv
 source .venv/bin/activate
-# Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 jupyter lab desafio-final.ipynb
 ```
 
-Execute as células em ordem. A parte obrigatória também roda sem dependências externas com `python analise_nativa.py`. A alternativa pode ser executada com `python analise_pandas.py`.
+No Windows, use `.venv\Scripts\activate` para ativar o ambiente. No Jupyter, execute todas as células na ordem apresentada.
 
-## Arquivos e saídas
-- `desafio-final.ipynb`: implementação organizada por etapas, testes e saídas salvas.
-- `transacoes.csv`: base fictícia preparada antes da execução, com 26 registros.
-- `analise_nativa.py`: funções reutilizáveis da solução principal, sem pandas.
-- `analise_pandas.py`: leitura por `pd.read_csv` e agrupamento por `groupby`.
-- `relatorio.json`: métricas, período, contagens, maiores/menores transações e alertas.
-- `grafico.png`: saldo mensal gerado com matplotlib.
+**Terminal** — [main.py](main.py) executa a [análise nativa](analise_nativa.py) e permite conferir os cálculos com a [versão em pandas](analise_pandas.py).
 
-## Resultados da base de teste
-| Mês | Quantidade | Créditos | Débitos | Saldo |
-|---|---:|---:|---:|---:|
-| 2026-01 | 5 | R$ 17.000,00 | R$ 1.500,40 | R$ 15.499,60 |
-| 2026-02 | 5 | R$ 6.700,00 | R$ 11.415,65 | −R$ 4.715,65 |
-| 2026-03 | 5 | R$ 14.500,00 | R$ 1.718,30 | R$ 12.781,70 |
+```sh
+# Análise com a biblioteca padrão
+python main.py
 
-São 15 registros válidos e 11 descartados (10 inválidos e 1 duplicata). Alertas: IDs 3 e 7. O valor de R$ 10.000,00 do ID 12 não ultrapassa o limite.
+# Comparar as duas versões após instalar as dependências
+python main.py transacoes.csv --saida relatorio.json --conferir
+```
 
-![Saldo mensal](grafico.png)
+## Dados e critérios
 
-## Regras e testes
-Validação de ID, cliente, data estrita, tipo e valor positivo finito. A primeira ocorrência válida de cada ID prevalece; duplicatas contam como descartes. O notebook testa cada validação, datas impossíveis, `NaN`, infinito, limite estrito, duplicatas, arquivo ausente, base vazia, persistência JSON e igualdade das sete métricas mensais com pandas.
+A base fictícia [transacoes.csv](transacoes.csv) foi preparada antes da execução. Cada registro contém `id`, `data`, `cliente_id`, `tipo`, `valor`, `descricao` e `categoria`. O arquivo usa UTF-8, separação por vírgula e ponto decimal.
 
-Cálculos em `Decimal`, saída arredondada a centavos. Dias decorridos são recalculados na execução. O período analisado não corresponde a saldos bancários, pois não existe saldo inicial. A sinalização por valor não comprova fraude. Dados totalmente fictícios, sem informações bancárias reais.
+- **Qualidade dos dados.** Das 26 linhas, 15 são válidas, 10 têm campos inconsistentes e uma repete um ID. O primeiro registro válido de cada ID prevalece. As 11 linhas descartadas incluem a duplicata.
+- **Datas.** O relatório mostra a data mais antiga, a mais recente e os dias transcorridos até a execução. O agrupamento por ano e mês evita misturar dados de anos diferentes.
+- **Métricas.** Cada mês inclui quantidade, créditos, débitos, saldo, média dos valores, maior e menor transação. As somas usam `Decimal`. O saldo mede o fluxo conjunto dos lançamentos, pois a base não registra saldos iniciais.
+- **Revisão.** Os IDs 3 e 7 superam R$ 10.000,00. O ID 12, exatamente nesse valor, fica fora da lista. O alerta por valor orienta uma conferência e não comprova fraude.
 
-O exemplo JSON do enunciado foi fornecido truncado; as chaves disponíveis foram preservadas e a estrutura foi complementada. As versões nativa e pandas compartilham a validação para manter as regras consistentes.
+## Testes e saídas
+
+O notebook testa validações, data bissexta, meses em anos diferentes, duplicatas, arquivo ausente, base sem transações, centavos e limite estrito. A leitura do JSON gravado confirma a persistência. A versão com pandas compartilha a validação e compara os sete indicadores de cada mês com o cálculo nativo.
+
+Para avaliar outro período, substitua apenas o CSV mantendo o mesmo esquema e execute as células em ordem. A seção final de interpretação descreve a base de exemplo. Os cálculos, `relatorio.json` e `grafico.png` refletem os dados processados na execução.
